@@ -146,7 +146,7 @@ jobs:
   test:
     name: End-to-end test
     if: github.repository == 'zainfathoni/kelas.rumahberbagi.com'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: cache-npm
     steps:
