@@ -19,6 +19,9 @@ jobs:
     name: Deploy to staging
     runs-on: ubuntu-latest
     environment: Staging
+    permissions:
+      contents: read
+      packages: write
     # Only run if CI passed (or manual trigger)
     if: >
       github.event_name == 'workflow_dispatch' ||
@@ -39,7 +42,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -75,7 +78,7 @@ jobs:
         run: |
           mkdir -p .kamal
           cat > .kamal/secrets << EOF
-          KAMAL_REGISTRY_PASSWORD=${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          KAMAL_REGISTRY_PASSWORD=${{ secrets.GITHUB_TOKEN }}
           SESSION_SECRET=${{ secrets.SESSION_SECRET }}
           MAGIC_LINK_SECRET=${{ secrets.MAGIC_LINK_SECRET }}
           MAILGUN_SENDING_KEY=${{ secrets.MAILGUN_SENDING_KEY }}
@@ -85,4 +88,4 @@ jobs:
       - name: Deploy with Kamal
         run: kamal deploy -c config/deploy.staging.yml --skip-push --version staging-${{ github.sha }}
         env:
-          KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

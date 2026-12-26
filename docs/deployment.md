@@ -30,12 +30,11 @@ Configure secrets in `Settings > Secrets and variables > Actions`.
 
 ### Repository Secrets (shared across environments)
 
-| Secret                    | Description                                              |
-| ------------------------- | -------------------------------------------------------- |
-| `SSH_PRIVATE_KEY`         | SSH private key for accessing the VPS                    |
-| `KAMAL_REGISTRY_PASSWORD` | GitHub Personal Access Token with `write:packages` scope |
-| `MAILGUN_SENDING_KEY`     | Mailgun API key for sending emails                       |
-| `MAILGUN_DOMAIN`          | Mailgun domain (e.g., `mg.rumahberbagi.com`)             |
+| Secret                | Description                                  |
+| --------------------- | -------------------------------------------- |
+| `SSH_PRIVATE_KEY`     | SSH private key for accessing the VPS        |
+| `MAILGUN_SENDING_KEY` | Mailgun API key for sending emails           |
+| `MAILGUN_DOMAIN`      | Mailgun domain (e.g., `mg.rumahberbagi.com`) |
 
 ### Environment Secrets (per environment)
 
@@ -65,11 +64,15 @@ Create two environments: `production` and `staging` in
 
 3. Add the private key content to GitHub secret `SSH_PRIVATE_KEY`
 
-### GitHub Container Registry Token
+### GitHub Container Registry Access
 
-1. Create a Personal Access Token at <https://github.com/settings/tokens>
-2. Select scope: `write:packages`
-3. Add the token to GitHub secret `KAMAL_REGISTRY_PASSWORD`
+The deploy workflows use the `GITHUB_TOKEN` that GitHub creates for each run, so
+no registry secret is needed. The `kelas.rumahberbagi.com` package must give
+this repository the **Write** role in
+`Package settings > Manage Actions access`.
+
+Manual deployment from a local machine still needs a Personal Access Token. See
+`.kamal/secrets.example`.
 
 ## Manual Deployment
 
