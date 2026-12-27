@@ -6,7 +6,8 @@ name: Check deploy login
 on:
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   login:
@@ -14,14 +15,16 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Set up SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
 
       - name: Add VPS to known hosts
-        run:
-          ssh-keyscan -t rsa,ecdsa,ed25519 103.235.75.227 >> ~/.ssh/known_hosts
+        run: cat .github/known_hosts >> ~/.ssh/known_hosts
 
       - name: Log in and reach Docker
         run: |

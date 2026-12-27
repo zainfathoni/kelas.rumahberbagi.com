@@ -55,6 +55,10 @@ copy. To replace it, run `rotate-deploy-key kelas` from the `nix-home`
 repository, then run the **Check deploy login** workflow, then run
 `rotate-deploy-key kelas --finish`.
 
+The workflows trust only the server keys in `.github/known_hosts`. If the VPS
+gets new host keys, a deploy stops at the SSH login. Read the new keys through a
+connection that you already trust, then update that file.
+
 ### GitHub Container Registry Access
 
 The deploy workflows use the `GITHUB_TOKEN` that GitHub creates for each run, so
