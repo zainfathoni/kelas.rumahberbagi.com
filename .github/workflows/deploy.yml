@@ -19,6 +19,9 @@ jobs:
     name: Deploy to production
     runs-on: ubuntu-latest
     environment: Production
+    permissions:
+      contents: read
+      packages: write
     # Only run if CI passed (or manual trigger)
     if: >
       github.event_name == 'workflow_dispatch' ||
@@ -37,7 +40,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -62,16 +65,16 @@ jobs:
       - name: Set up SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
 
       - name: Add VPS to known hosts
-        run: ssh-keyscan -t rsa,ecdsa,ed25519 103.235.75.227 >> ~/.ssh/known_hosts
+        run: cat .github/known_hosts >> ~/.ssh/known_hosts
 
       - name: Create Kamal secrets file
         run: |
           mkdir -p .kamal
           cat > .kamal/secrets << EOF
-          KAMAL_REGISTRY_PASSWORD=${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          KAMAL_REGISTRY_PASSWORD=${{ secrets.GITHUB_TOKEN }}
           SESSION_SECRET=${{ secrets.SESSION_SECRET }}
           MAGIC_LINK_SECRET=${{ secrets.MAGIC_LINK_SECRET }}
           MAILGUN_SENDING_KEY=${{ secrets.MAILGUN_SENDING_KEY }}
@@ -81,4 +84,4 @@ jobs:
       - name: Deploy with Kamal
         run: kamal deploy --skip-push --version ${{ github.sha }}
         env:
-          KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

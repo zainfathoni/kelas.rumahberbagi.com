@@ -30,12 +30,11 @@ Configure secrets in `Settings > Secrets and variables > Actions`.
 
 ### Repository Secrets (shared across environments)
 
-| Secret                    | Description                                              |
-| ------------------------- | -------------------------------------------------------- |
-| `SSH_PRIVATE_KEY`         | SSH private key for accessing the VPS                    |
-| `KAMAL_REGISTRY_PASSWORD` | GitHub Personal Access Token with `write:packages` scope |
-| `MAILGUN_SENDING_KEY`     | Mailgun API key for sending emails                       |
-| `MAILGUN_DOMAIN`          | Mailgun domain (e.g., `mg.rumahberbagi.com`)             |
+| Secret                | Description                                  |
+| --------------------- | -------------------------------------------- |
+| `SSH_DEPLOY_KEY`      | SSH private key for accessing the VPS        |
+| `MAILGUN_SENDING_KEY` | Mailgun API key for sending emails           |
+| `MAILGUN_DOMAIN`      | Mailgun domain (e.g., `mg.rumahberbagi.com`) |
 
 ### Environment Secrets (per environment)
 
@@ -49,27 +48,26 @@ Create two environments: `production` and `staging` in
 
 **Note:** Use different values for each environment to isolate auth tokens.
 
-### SSH Key Setup
+### SSH Deploy Key
 
-1. Generate an SSH key pair (if not already done):
+The key exists only in the GitHub secret `SSH_DEPLOY_KEY`; there is no local
+copy. To replace it, run `rotate-deploy-key kelas` from the `nix-home`
+repository, then run the **Check deploy login** workflow, then run
+`rotate-deploy-key kelas --finish`.
 
-   ```bash
-   ssh-keygen -t ed25519 -C "github-actions-deploy" -f ~/.ssh/kamal_deploy
-   ```
+The workflows trust only the server keys in `.github/known_hosts`. If the VPS
+gets new host keys, a deploy stops at the SSH login. Read the new keys through a
+connection that you already trust, then update that file.
 
-2. Add the public key to the VPS:
+### GitHub Container Registry Access
 
-   ```bash
-   ssh-copy-id -i ~/.ssh/kamal_deploy.pub root@103.235.75.227
-   ```
+The deploy workflows use the `GITHUB_TOKEN` that GitHub creates for each run, so
+no registry secret is needed. The `kelas.rumahberbagi.com` package must give
+this repository the **Write** role in
+`Package settings > Manage Actions access`.
 
-3. Add the private key content to GitHub secret `SSH_PRIVATE_KEY`
-
-### GitHub Container Registry Token
-
-1. Create a Personal Access Token at <https://github.com/settings/tokens>
-2. Select scope: `write:packages`
-3. Add the token to GitHub secret `KAMAL_REGISTRY_PASSWORD`
+Manual deployment from a local machine still needs a Personal Access Token. See
+`.kamal/secrets.example`.
 
 ## Manual Deployment
 
