@@ -1,0 +1,32 @@
+# Proves that GitHub can log in to the VPS with SSH_DEPLOY_KEY. It deploys nothing.
+# Run it after rotate-deploy-key (in nix-home) saves a new key.
+
+name: Check deploy login
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_DEPLOY_KEY }}
+
+      - name: Add VPS to known hosts
+        run: cat .github/known_hosts >> ~/.ssh/known_hosts
+
+      - name: Log in and reach Docker
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@103.235.75.227 \
+            'docker version --format "{{.Server.Version}}"'
