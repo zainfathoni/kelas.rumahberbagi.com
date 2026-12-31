@@ -28,9 +28,7 @@ RUN npm run build:css
 RUN npm run build:remix
 
 # Prune dev dependencies after build
-# Note: @remix-run/serve is in devDeps but needed for production
-# We keep it by reinstalling the matching version after prune
-RUN npm prune --omit=dev && npm install @remix-run/serve@^2.17.2 --ignore-scripts
+RUN npm prune --omit=dev
 
 # Production stage
 FROM node:24.24.0-alpine AS production
