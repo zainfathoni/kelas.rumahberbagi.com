@@ -28,9 +28,7 @@ RUN npm run build:css
 RUN npm run build:remix
 
 # Prune dev dependencies after build
-# Note: @remix-run/serve is in devDeps but needed for production
-# We keep it by reinstalling the matching version after prune
-RUN npm prune --omit=dev && npm install @remix-run/serve@^2.17.2 --ignore-scripts
+RUN npm prune --omit=dev
 
 # Production stage
 FROM node:24.24.0-alpine AS production
@@ -52,7 +50,7 @@ COPY --from=build /app/node_modules ./node_modules
 
 # Copy Prisma schema and regenerate client for Alpine's OpenSSL version
 COPY --from=build /app/prisma/schema.prisma ./prisma/
-RUN npx prisma generate
+RUN ./node_modules/.bin/prisma generate
 
 # Copy built application
 COPY --from=build /app/build ./build
