@@ -9,6 +9,7 @@ import {
 } from '~/services/magic-link-rate-limit.server'
 import { auth } from '~/services/auth.server'
 import { commitSession, getUserSession } from '~/services/session.server'
+import { safeRedirect } from '~/utils/safe-redirect'
 
 const loginNonceSessionKey = 'login:nonce'
 const loginNonceFormKey = 'loginNonce'
@@ -19,7 +20,10 @@ function createLoginNonce() {
 
 export const loader: LoaderFunction = async ({ request }) => {
   const url = new URL(request.url)
-  const redirectTo = url.searchParams.get('redirectTo') ?? '/dashboard'
+  const redirectTo = safeRedirect(
+    url.searchParams.get('redirectTo'),
+    '/dashboard'
+  )
 
   await auth.isAuthenticated(request, { successRedirect: redirectTo })
   const session = await getUserSession(request)
@@ -52,7 +56,10 @@ export const loader: LoaderFunction = async ({ request }) => {
 
 export const action: ActionFunction = async ({ request }) => {
   const url = new URL(request.url)
-  const redirectTo = url.searchParams.get('redirectTo') ?? '/dashboard'
+  const redirectTo = safeRedirect(
+    url.searchParams.get('redirectTo'),
+    '/dashboard'
+  )
   const failureRedirect = `/login?redirectTo=${encodeURIComponent(redirectTo)}`
   const session = await getUserSession(request)
   const form = await request.clone().formData()

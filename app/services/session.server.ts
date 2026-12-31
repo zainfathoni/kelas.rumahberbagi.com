@@ -1,5 +1,6 @@
 import { createCookieSessionStorage, redirect } from '@remix-run/node'
 import { getRequiredServerEnvVar } from '~/utils/misc'
+import { safeRedirect } from '~/utils/safe-redirect'
 
 const isOrbPortal = process.env.ORB_PORTAL === 'true'
 
@@ -33,7 +34,7 @@ export async function logout(request: Request) {
   if (typeof redirectTo !== 'string') {
     return { formError: `Form not submitted correctly.` }
   }
-  return redirect(redirectTo, {
+  return redirect(safeRedirect(redirectTo, '/'), {
     headers: {
       'Set-Cookie': await sessionStorage.destroySession(session),
     },

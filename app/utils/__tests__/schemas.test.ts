@@ -120,6 +120,18 @@ describe('userProfileSchema', () => {
     }
   })
 
+  it('uses default redirectTo when it points to another site', () => {
+    const result = userProfileSchema.safeParse({
+      name: 'John Doe',
+      phoneNumber: '+6281234567890',
+      instagram: '',
+      telegram: '',
+      redirectTo: 'https://example.org/x',
+    })
+
+    expect(result.data?.redirectTo).toBe('/dashboard/profile')
+  })
+
   it('trims phone number whitespace', () => {
     const data = {
       name: 'John Doe',

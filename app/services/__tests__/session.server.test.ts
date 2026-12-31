@@ -23,6 +23,26 @@ async function createSessionCookie({
   return sessionStorage.commitSession(await sessionStorage.getSession())
 }
 
+describe('logout', () => {
+  it.each([
+    ['/login', '/login'],
+    ['https://example.org/x', '/'],
+  ])('with redirectTo %s goes to %s', async (redirectTo, location) => {
+    const { logout } = await vi.importActual<
+      typeof import('../session.server')
+    >('../session.server')
+
+    const response = (await logout(
+      new Request('http://localhost:3000/logout', {
+        method: 'POST',
+        body: new URLSearchParams({ redirectTo }),
+      })
+    )) as Response
+
+    expect(response.headers.get('Location')).toBe(location)
+  })
+})
+
 describe('session cookie', () => {
   afterEach(() => {
     if (originalOrbPortal === undefined) delete process.env.ORB_PORTAL
