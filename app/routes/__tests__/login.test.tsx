@@ -6,6 +6,7 @@ import {
   enforceMagicLinkRateLimit,
   MAGIC_LINK_RATE_LIMIT_MESSAGE,
 } from '~/services/magic-link-rate-limit.server'
+import { getSession } from '~/services/session.server'
 
 vi.mock('~/services/auth.server', () => ({
   auth: {
@@ -160,17 +161,20 @@ describe('login route redirect target', () => {
     vi.mocked(auth.isAuthenticated).mockResolvedValue(null as never)
   })
 
-  it('does not send a signed-in user to another site', async () => {
-    await loader({
+  it('does not use or save an address on another site', async () => {
+    const response = (await loader({
       request: new Request(
         'http://localhost:3000/login?redirectTo=https://example.org/x'
       ),
       params: {},
       context: {},
-    } as never)
+    } as never)) as Response
 
     expect(auth.isAuthenticated).toHaveBeenCalledWith(expect.any(Request), {
       successRedirect: '/dashboard',
     })
+
+    const session = await getSession(getSetCookie(response))
+    expect(session.get('redirectTo')).toBe('/dashboard')
   })
 })
