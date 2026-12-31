@@ -50,7 +50,7 @@ COPY --from=build /app/node_modules ./node_modules
 
 # Copy Prisma schema and regenerate client for Alpine's OpenSSL version
 COPY --from=build /app/prisma/schema.prisma ./prisma/
-RUN npx prisma generate
+RUN ./node_modules/.bin/prisma generate
 
 # Copy built application
 COPY --from=build /app/build ./build
