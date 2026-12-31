@@ -87,6 +87,20 @@ describe('magic route preview authentication', () => {
     expect(auth.authenticate).not.toHaveBeenCalled()
   })
 
+  it('does not redirect to another site saved in an older session', async () => {
+    vi.mocked(getUserSession).mockResolvedValue({
+      get: () => 'https://example.org/x',
+    } as never)
+
+    await loadMagic()
+
+    expect(auth.authenticate).toHaveBeenCalledWith(
+      'email-link',
+      expect.any(Request),
+      { successRedirect: '/dashboard', failureRedirect: '/login' }
+    )
+  })
+
   it('does not allow arbitrary database users through preview login', async () => {
     process.env.RUNNING_E2E = 'true'
     process.env.ORB_PORTAL = 'true'

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { safeRedirect } from './safe-redirect'
 
 /**
  * Schema for validating international phone numbers in E.164 format.
@@ -32,7 +33,7 @@ export const userProfileSchema = z.object({
   telegram: optionalUsernameSchema,
   redirectTo: z
     .string()
-    .transform((val) => (val === '' ? '/dashboard/profile' : val))
+    .transform((val) => safeRedirect(val, '/dashboard/profile'))
     .default('/dashboard/profile'),
 })
 

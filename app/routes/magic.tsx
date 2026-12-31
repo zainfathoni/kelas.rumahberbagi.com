@@ -3,6 +3,7 @@ import { redirect } from '@remix-run/node'
 import { getUserByEmail } from '~/models/user'
 import { auth, getHeadersWithUpdatedUser } from '~/services/auth.server'
 import { getUserSession } from '~/services/session.server'
+import { safeRedirect } from '~/utils/safe-redirect'
 
 const previewEmails = new Set([
   'admin@rumahberbagi.com',
@@ -36,7 +37,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   }
 
   const session = await getUserSession(request)
-  const redirectTo = (session.get('redirectTo') as string) || '/dashboard'
+  const redirectTo = safeRedirect(session.get('redirectTo'), '/dashboard')
 
   await auth.authenticate('email-link', request, {
     // If the user was authenticated, we redirect them to their saved redirectTo

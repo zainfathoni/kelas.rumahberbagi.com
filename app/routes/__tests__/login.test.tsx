@@ -152,3 +152,25 @@ describe('login route nonce', () => {
     expect(sendEmail).not.toHaveBeenCalled()
   })
 })
+
+describe('login route redirect target', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.clearAllMocks()
+    vi.mocked(auth.isAuthenticated).mockResolvedValue(null as never)
+  })
+
+  it('does not send a signed-in user to another site', async () => {
+    await loader({
+      request: new Request(
+        'http://localhost:3000/login?redirectTo=https://example.org/x'
+      ),
+      params: {},
+      context: {},
+    } as never)
+
+    expect(auth.isAuthenticated).toHaveBeenCalledWith(expect.any(Request), {
+      successRedirect: '/dashboard',
+    })
+  })
+})
